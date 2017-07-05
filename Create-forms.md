@@ -9,7 +9,7 @@ The `RetFunContainer` object is also used to let the user interface know that th
 1. Inside the function that initializes the form, call `presentForm` (defined in the interface `core.interfaces.UserInterface`). you should supply as arguments the form, the method reference to the validation function you created earlier.
 
 ## Example
-This is an example of how to create a new form. This form has one entry; a `FieldContainer` object that has a statement "Foo?" and expects the reply to be "bar" (case insensitive). If the user answered "bar" then _The form entry was valid!_ will be printed to the standard output. Note that a form does not need to be put in a class of their own.
+This is an example of how to create a new form. This form has one entry; a `FieldContainer` object that has a statement "Foo?" and expects the reply to be "bar" (case insensitive). If the user answered "bar" then `The form entry was valid!` will be printed to the standard output. Note that a form does not need to be put in a class of their own.
 ```java
 /**
  * An example of how to create a new form.
