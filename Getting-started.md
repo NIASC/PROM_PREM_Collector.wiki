@@ -1,7 +1,7 @@
 # Table of Contents
 + [[Introduction|Getting started#introduction]]
 + [[Prerequisites|Getting started#prerequisites]]
-+ [[Getting Started|Getting started#getting-started]]
++ [[Getting started|Getting started#getting-started]]
     + [[Downloading the files|Getting started#downloading-the-files]]
         + [[Using XAMPP|Getting started#using-xampp]]
     + [[Configuration|Getting started#configuration]]
