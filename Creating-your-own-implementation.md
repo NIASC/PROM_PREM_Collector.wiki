@@ -46,8 +46,9 @@ public class MyDatabase implements Database
             String password, String salt, int clinic, String email)
     {
         queryUpdate(String.format("INSERT INTO `users` (`clinic_id`, `name`, "
-                + "`password`, `email`, `registered`, `salt`, `update_password`) "
-                + "VALUES ('%d', '%s', '%s', '%s', '%s', '%s', '%d')",
+                + "`password`, `email`, `registered`, `salt`, "
+                + "`update_password`) VALUES ('%d', '%s', '%s', '%s', '%s', "
+                + "'%s', '%d')",
                 clinic, username, password, email, "1970-01-01", salt, 1));
         return QUERY_SUCCESS;
     }
