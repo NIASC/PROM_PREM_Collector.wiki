@@ -1,0 +1,49 @@
+# Introduction
+You can download the project using `git` or download it as a zip.
+
+In order to build and run this project there are some prerequisits. The prerequisits are labeled based on their importance in this project. These labels are:
++ __[Core]__: Minimum requirements; required to run/build the software.
++ __[Impl]__: Required for the default implementation.
++ __[incl]__: Dependency is included in the software.
+
+
+# Prerequisits
++ __[Core]__ [Java Development Kit](http://openjdk.java.net/) version 8 or later. For the JVM and compiler.
++ __[Core]__ [Apache Ant](https://ant.apache.org/). For building the project. Alternatively you can import the project to your IDE which may provide you with a way to build the project.
++ __[Impl]__ [XAMPP](https://www.apachefriends.org/index.html) version 7.1.4 (or similar). For Starting MySQL.
++ __[Impl, incl]__ [MySQL Connector/J](https://dev.mysql.com/downloads/connector/j/) (version 5.1.42 included). For MySQL interface to Java.
++ __[Impl, incl]__ [GNU JavaMail](https://www.gnu.org/software/classpathx/javamail/javamail.html) (version 1.1.2 included). For email to work.
++ __[Impl, incl]__ [GNU JAF](https://www.gnu.org/software/classpathx/jaf/jaf.html) (version 1.1.1 included). For email to work.
++ __[Impl, incl]__ [GNU inetlib](https://www.gnu.org/software/classpathx/inetlib/inetlib.html) (version 1.1.1 included). For email to work.
+
+## Downloading the files (XAMPP)
+Download the project (as zip or using `git clone`) to you _htdocs_ directory (On a GNU+Linux machine with XAMPP this should be located in _/opt/lampp/_).
+
+## Configuration
+These configuration steps are needed for the current implementation. You are free to replace this implementation with your own as long as you implement the interfaces located in _src/implement/_.
+### If using MySQL
++ Start MySQL (by starting XAMPP) and create a new database.
++ Import the data from _sql/prom_prem_db.sql_ to your new database.
++ Open _src/implement/settings.ini_
+    + Change `url` to the url of your database.
+    + Change `db_login` to your database login name.
+    + Change `db_password` to your database password.
+
+### If using email-based registration
++ Open _src/implement/mail_settings.txt
+    + Change `mail.host` to the address of your mail server.
+    + Change `mail.smtp.port` to the port of your mail server.
+    + Change `mail.transport.protocol` the the protocol you use to communicate with your mail server.
++ Open _src/implement/mailaccount_settings.ini
+    + Change `admin_email` to the email address that will administer registration requests.
+    + Change `server_email` to the email address that your server will use to send registration registration request from.
+    + Change `server_password` to the password of the server's email account.
+
+## Build and run
+Navigate to the project folder (it should contain a file called _build.xml_). The build file supports the following operations:
++ `ant build` Compiles the source from _src/_ and places it in _build/_ and links the external libraries located in _libs/_.
++ `ant clean` Deletes the _build/_ directory and its subdirectories; "cleans up the build process."
++ `ant jarmain` Builds the project and puts it in a _java archive_ (jar file). This file will run from the _Main_ class.
++ `ant jarmanage` Builds the project and puts it in a _java archive_ (jar file). This file will run from the _Manage_ class.
++ `ant Manage` Starts the part of the program that allows you to add clinics and users to the database. For administration purpose only.
++ `ant Main` Starts the questionnaire application (Main program).
