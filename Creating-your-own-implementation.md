@@ -253,8 +253,8 @@ public MyRegistration implements Registration
 ```
 
 ## UserInterface
-The program is designed to work both using a procerural user interface (i.e. display something to the user, wait for the user to respond.) and event-driven (i.e. display something to the user and return; let the user interface continue the execution based on where/what the user does).<br>
-In the procedural implementation you can choose to have the part of the user interface that accepts input on a separate thread (semi-event-driven) or request input in the same method that displays content and just call functions from there based on what the user select (fully procedural). Beware that the latter option could run into stack overflow issues if the user continuously enters menu after menu for a long time (think of a recursive method without an exit condition) so the first option should be prefered.<br>
+The program is designed to work both using a procerural user interface (i.e. display something to the user, wait for the user to respond.) and event-driven (i.e. display something to the user and return; let the user interface continue the execution based on where/what the user does).<br><br>
+In the procedural implementation you can choose to have the part of the user interface that accepts input on a separate thread (semi-event-driven) or request input in the same method that displays content and just call functions from there based on what the user select (fully procedural). Beware that the latter option could run into stack overflow issues if the user continuously enters menu after menu for a long time (think of a recursive method without an exit condition) so the first option should be prefered.<br><br>
 The new user interface has to implement the interface `UserInterface` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the user interface.
 ```java
 public class MyUserInterface implements UserInterface, Runnable
@@ -272,12 +272,128 @@ public class MyUserInterface implements UserInterface, Runnable
     public boolean presentForm(Form form, ReturnFunction retfun,
             boolean multiple)
     {
+        HashMap<Integer, ExtraImplementation> components = fillContents(form);
+        int nEntries = components.size();
+
+        int cIdx = 0;
+        boolean allFilled = false;
+        while(!allFilled)
+        {
+            components.get(cIdx).present();
+            components.get(cIdx).fillEntry();
+            int nextComponent = getNextUnfilledEntry(cIdx,
+                    components);
+            if (nextComponent == cIdx)
+                allFilled = true;
+            else
+                cIdx = nextComponent;
+        }
         return true;
     }
 
     public FormComponentDisplay getContainerDisplay(FormContainer fc)
     {
         return ContainerDisplays.getDisplay(fc);
+    }
+
+    private HashMap<Integer, ExtraImplementation> fillContents(Form form)
+    {
+        HashMap<Integer, ExtraImplementation> contents =
+                new HashMap<Integer, ExtraImplementation>();
+        int id = 0;
+        form.jumpTo(Form.AT_BEGIN);
+        do
+        {
+            contents.put(id++, form.currentEntry().getDisplayable(GUI_UserInterface.this));
+        } while(!form.endOfForm() && form.nextEntry() != null);
+        return contents;
+    }
+
+    private int getNextEntry(int cIndex, int nEntries, int steps,
+            boolean wrap)
+    {
+        if (wrap)
+            return (cIndex + steps + nEntries) % nEntries;
+
+        if (cIndex + steps >= nEntries)
+            return cIndex;
+        else if (cIndex + steps < 0)
+            return 0;
+        else
+            return cIndex + steps;
+    }
+
+    private interface ExtraImplementation extends FormComponentDisplay
+    {
+        public void present();
+    }
+
+    private class SingleOptionDisplay implements ExtraImplementation
+    {
+        SingleOptionContainer soc;
+        UserInterface ui;
+        int responseID;
+        
+        SingleOptionDisplay(UserInterface ui, SingleOptionContainer soc)
+        {
+            this.ui = ui;
+            this.soc = soc;
+        }
+
+        @Override
+        public boolean fillEntry()
+        {
+            return soc.setSelected(responseID);
+        }
+
+        @Override
+        public boolean entryFilled() 
+        {
+            return soc.hasEntry();
+        }
+
+        @Override
+        public void present()
+        {
+            HashMap<Integer, String> opt = soc.getSOptions();
+            Integer selected = soc.getSelected();
+            for (Entry<Integer, String> e : opt.entrySet())
+                System.out.printf(" %d : %s\n", e.getKey(), e.getValue());
+            responseID = in.nextInt();
+        }
+    }
+    private class FieldDisplay implements ExtraImplementation
+    {
+        UserInterface ui;
+        FieldContainer fc;
+        String entry;
+        
+        FieldDisplay(UserInterface ui, FieldContainer fc)
+        {
+            this.ui = ui;
+            this.fc = fc;
+            entry = null;
+        }
+
+        @Override
+        public boolean fillEntry()
+        {
+            fc.setEntry(entry);
+            return true;
+        }
+
+        @Override
+        public boolean entryFilled()
+        {
+            return fc.hasEntry();
+        }
+
+        @Override
+        public void present()
+        {
+            System.out.printf("%s: ", fc.getStatement());
+            entry = in.nextLine();
+        }
     }
 }
 ```
