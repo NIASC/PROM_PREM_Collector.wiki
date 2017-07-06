@@ -259,16 +259,22 @@ The new user interface has to implement the interface `UserInterface` (located i
 ```java
 public class MyUserInterface implements UserInterface, Runnable
 {
+    public MyUserInterface()
+    {
+    }
+    @Override
     public void displayError(String message, boolean popup)
     {
         System.err.printf("%s\n", message);
     }
 
+    @Override
     public void displayMessage(String message, boolean popup)
     {
         System.out.printf("%s\n", message);
     }
 
+    @Override
     public boolean presentForm(Form form, ReturnFunction retfun,
             boolean multiple)
     {
@@ -281,8 +287,7 @@ public class MyUserInterface implements UserInterface, Runnable
         {
             components.get(cIdx).present();
             components.get(cIdx).fillEntry();
-            int nextComponent = getNextUnfilledEntry(cIdx,
-                    components);
+            int nextComponent = getNextUnfilledEntry(cIdx, components);
             if (nextComponent == cIdx)
                 allFilled = true;
             else
@@ -291,9 +296,17 @@ public class MyUserInterface implements UserInterface, Runnable
         return true;
     }
 
+    @Override
     public FormComponentDisplay getContainerDisplay(FormContainer fc)
     {
-        return ContainerDisplays.getDisplay(fc);
+        if (fc instanceof SingleOptionContainer)
+            return new SingleOptionDisplay((SingleOptionContainer) fc);
+        else if (fc instanceof FieldContainer)
+            return new FieldDisplay((FieldContainer) fc)
+        else if (fc instanceof SliderContainer)
+            return new SliderDisplay((SliderContainer) fc)
+        else
+            return null;
     }
 
     private HashMap<Integer, ExtraImplementation> fillContents(Form form)
@@ -304,7 +317,7 @@ public class MyUserInterface implements UserInterface, Runnable
         form.jumpTo(Form.AT_BEGIN);
         do
         {
-            contents.put(id++, form.currentEntry().getDisplayable(GUI_UserInterface.this));
+            contents.put(id++, form.currentEntry().getDisplayable(this));
         } while(!form.endOfForm() && form.nextEntry() != null);
         return contents;
     }
@@ -328,15 +341,16 @@ public class MyUserInterface implements UserInterface, Runnable
         public void present();
     }
 
+    /**
+     * Display wrapper for SingleOptionContainer objects.
+     */
     private class SingleOptionDisplay implements ExtraImplementation
     {
         SingleOptionContainer soc;
-        UserInterface ui;
         int responseID;
         
-        SingleOptionDisplay(UserInterface ui, SingleOptionContainer soc)
+        SingleOptionDisplay(SingleOptionContainer soc)
         {
-            this.ui = ui;
             this.soc = soc;
         }
 
@@ -362,15 +376,17 @@ public class MyUserInterface implements UserInterface, Runnable
             responseID = in.nextInt();
         }
     }
+
+    /**
+     * Display wrapper for FieldContainer objects.
+     */
     private class FieldDisplay implements ExtraImplementation
     {
-        UserInterface ui;
         FieldContainer fc;
         String entry;
         
-        FieldDisplay(UserInterface ui, FieldContainer fc)
+        FieldDisplay(FieldContainer fc)
         {
-            this.ui = ui;
             this.fc = fc;
             entry = null;
         }
@@ -378,13 +394,13 @@ public class MyUserInterface implements UserInterface, Runnable
         @Override
         public boolean fillEntry()
         {
-            fc.setEntry(entry);
-            return true;
+            return fc.setEntry(entry);
         }
 
         @Override
         public boolean entryFilled()
         {
+            fillEntry();
             return fc.hasEntry();
         }
 
@@ -393,6 +409,45 @@ public class MyUserInterface implements UserInterface, Runnable
         {
             System.out.printf("%s: ", fc.getStatement());
             entry = in.nextLine();
+        }
+    }
+
+    /**
+     * Display wrapper for SliderContainer objects.
+     */
+    private class SliderDisplay implements ExtraImplementation
+    {
+        SliderContainer sc;
+        Integer entry;
+        
+        SliderDisplay(SliderContainer sc)
+        {
+            this.ui = ui;
+            this.sc = sc;
+            entry = null;
+        }
+
+        @Override
+        public boolean fillEntry()
+        {
+            if (entry == null)
+                return;
+            return sc.setEntry(entry);
+        }
+
+        @Override
+        public boolean entryFilled()
+        {
+            fillEntry();
+            return sc.hasEntry();
+        }
+
+        @Override
+        public void present()
+        {
+            System.out.printf("%s\n\tMax: %d\n\tMin: %d\n)", sc.getStatement(),
+                sc.getUpperBound(), sc.getLowerBound());
+            entry = in.nextInt();
         }
     }
 }
