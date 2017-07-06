@@ -1,13 +1,10 @@
 # Introduction
-You can download the project using `git` or download it as a zip.
-
-In order to build and run this project there are some prerequisits. The prerequisits are labeled based on their importance in this project. These labels are:
+In order to build and run this project there are some prerequisites. The prerequisites are labeled based on their importance in this project. These labels are:
 + __[Core]__: Minimum requirements; required to run/build the software.
 + __[Impl]__: Required for the default implementation.
 + __[incl]__: Dependency is included in the software.
 
-
-# Prerequisits
+# Prerequisites
 + __[Core]__ [Java Development Kit](http://openjdk.java.net/) version 8 or later. For the JVM and compiler.
 + __[Core]__ [Apache Ant](https://ant.apache.org/). For building the project. Alternatively you can import the project to your IDE which may provide you with a way to build the project.
 + __[Impl]__ [XAMPP](https://www.apachefriends.org/index.html) version 7.1.4 (or similar). For Starting MySQL.
@@ -16,8 +13,12 @@ In order to build and run this project there are some prerequisits. The prerequi
 + __[Impl, incl]__ [GNU JAF](https://www.gnu.org/software/classpathx/jaf/jaf.html) (version 1.1.1 included). For email to work.
 + __[Impl, incl]__ [GNU inetlib](https://www.gnu.org/software/classpathx/inetlib/inetlib.html) (version 1.1.1 included). For email to work.
 
-## Downloading the files (XAMPP)
-Download the project (as zip or using `git clone`) to you _htdocs_ directory (On a GNU+Linux machine with XAMPP this should be located in _/opt/lampp/_).
+# Getting Started
+This section will guide you through the process of getting the program up and running; from downloading the source to building an running it.
+## Downloading the files
+You can download the project using `git` or download it as a zip.
+### XAMPP
+Download the project to you _htdocs_ directory (On a GNU+Linux machine with XAMPP this should be located in _/opt/lampp/_).
 
 ## Configuration
 These configuration steps are needed for the current implementation. You are free to replace this implementation with your own as long as you implement the interfaces located in _src/implement/_.
