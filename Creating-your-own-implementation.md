@@ -1,11 +1,19 @@
+# Table of Contents
++ [[Introduction|Creating your own implementation#introduction]]
++ [[Database|Creating your own implementation#database]]
++ [[Encryption|Creating your own implementation#encryption]]
++ [[Locale|Creating your own implementation#locale]]
++ [[Registration|Creating your own implementation#registration]]
++ [[User interface|Creating your own implementation#user-interface]]
+
 # Introduction
 This software consists of a _core_ part and an _implementation_ part. The core part should mostly not be required to modify if you just want to create your own implementation using the core part of the program as it is. This is a design choise.
 This guide will help you create your own implementation for:
-* [[Database|Creating your own implementation#database]]
-* [[Encryption|Creating your own implementation#encryption]]
-* [[Locale|Creating your own implementation#locale]]
-* [[Registration|Creating your own implementation#registration]]
-* [[User interface|Creating your own implementation#user-interface]]
+* Database
+* Encryption
+* Locale
+* Registration
+* User interface
 
 These interfaces are located in the package `core.interfaces`.<br>
 The core part of the software will access the implementations of these interfaces by calling the methods in the class `Implementations` (located in `core.interfaces`) so when you create an implementation you should modify the appropriate method to reflect that. For example you will find the method `Database`:
