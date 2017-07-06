@@ -41,13 +41,18 @@ public class MyDatabase implements Database
     {
     }
 
+    @Override
     public int addUser(String username,
             String password, String salt, int clinic, String email)
     {
-        return new User(0, "username", "password",
-                "forename.surname@myclinic.com", "", false);
+        queryUpdate(String.format("INSERT INTO `users` (`clinic_id`, `name`, "
+                + "`password`, `email`, `registered`, `salt`, `update_password`) "
+                + "VALUES ('%d', '%s', '%s', '%s', '%s', '%s', '%d')",
+                clinic, username, password, email, "1970-01-01", salt, 1));
+        return QUERY_SUCCESS;
     }
 
+    @Override
     public int addQuestionnaireAnswers(Patient patient, List<Object> answers)
     {
         queryUpdate(String.format("INSERT INTO `patients` (`pid`) VALUES (%s)",
@@ -58,6 +63,7 @@ public class MyDatabase implements Database
         return QUERY_SUCCESS;
     }
 
+    @Override
     public int addClinic(String clinicName)
     {
         queryUpdate(String.format("INSERT INTO `clinics` (`id`, `name`) "
@@ -66,6 +72,7 @@ public class MyDatabase implements Database
         return QUERY_SUCCESS;
     }
 
+    @Override
     public HashMap<Integer, String> getClinics()
     {
         DatabaseSet ds = query("SELECT `id`, `name` FROM `clinics`");
@@ -75,6 +82,7 @@ public class MyDatabase implements Database
         return clinics;
     }
 
+    @Override
     public User getUser(String username)
     {
         User user;
@@ -91,6 +99,7 @@ public class MyDatabase implements Database
         return user;
     }
 
+    @Override
     public boolean patientInDatabase(String pnr)
     {
         DatabaseSet ds = query("SELECT `pnr` FROM `patients`");
@@ -100,6 +109,7 @@ public class MyDatabase implements Database
         return false;
     }
 
+    @Override
     public User setPassword(User user, String oldPass, String newPass,
             String newSalt)
     {
@@ -110,6 +120,7 @@ public class MyDatabase implements Database
         return getUser(user.getUsername());
     }
 
+    @Override
     public int getErrorMessages(MessageContainer mc)
     {
         DatabaseSet ds = query("SELECT `code`, `name`, `locale`, `message` "
@@ -121,6 +132,7 @@ public class MyDatabase implements Database
         return QUERY_SUCCESS;
     }
 
+    @Override
     public int getInfoMessages(MessageContainer mc)
     {
         DatabaseSet ds = query("SELECT `code`, `name`, `locale`, `message` "
@@ -132,6 +144,7 @@ public class MyDatabase implements Database
         return QUERY_SUCCESS;
     }
 
+    @Override
     public int loadQuestions(QuestionContainer qc)
         DatabaseSet ds = query("SELECT `id`, `type`, `optional`, `question`, "
                 + "`option0`, `option1`, `option2`, `max_val`, `min_val`"
