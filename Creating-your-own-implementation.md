@@ -257,11 +257,29 @@ The program is designed to work both using a procerural user interface (i.e. dis
 In the procedural implementation you can choose to have the part of the user interface that accepts input on a separate thread (semi-event-driven) or request input in the same method that displays content and just call functions from there based on what the user select (fully procedural). Beware that the latter option could run into stack overflow issues if the user continuously enters menu after menu for a long time (think of a recursive method without an exit condition) so the first option should be prefered.<br><br>
 The new user interface has to implement the interface `UserInterface` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the user interface.
 ```java
+/**
+ * An example of how one could implement the UserInterface interface.
+ * This example uses a semi-event-driven approach and a command-line
+ * method for displaying information an receiving input from the user.
+ */
 public class MyUserInterface implements UserInterface, Runnable
 {
+    private UserHandle uh;
+    private Form currentForm;
+    private boolean showForm;
+    private ReturnFunction retfun;
+    private Scanner in;
+
     public MyUserInterface()
     {
+        uh = new UserHandle(this);
+        currentForm = null;
+        retfun = null;
+        showForm = false;
+        in = new Scanner(System.in);
+        (new Thread(this)).start();
     }
+
     @Override
     public void displayError(String message, boolean popup)
     {
@@ -278,20 +296,12 @@ public class MyUserInterface implements UserInterface, Runnable
     public boolean presentForm(Form form, ReturnFunction retfun,
             boolean multiple)
     {
-        HashMap<Integer, ExtraImplementation> components = fillContents(form);
-        int nEntries = components.size();
-
-        int cIdx = 0;
-        boolean allFilled = false;
-        while(!allFilled)
+        showForm = true;
+        currentForm == form;
+        this.retfun = retfun;
+        synchronized(this)
         {
-            components.get(cIdx).present();
-            components.get(cIdx).fillEntry();
-            int nextComponent = getNextUnfilledEntry(cIdx, components);
-            if (nextComponent == cIdx)
-                allFilled = true;
-            else
-                cIdx = nextComponent;
+            notify();
         }
         return true;
     }
@@ -309,6 +319,106 @@ public class MyUserInterface implements UserInterface, Runnable
             return null;
     }
 
+    @Override
+    public void run()
+    {
+        lab1: while(true)
+        {
+            /* Login screen */
+            while (!uh.isLoggedIn())
+            {
+                System.out.printf("Enter 1 to login, 2 to register, "
+                        + "anything else to exit\n");
+                int option = in.nextInt();
+                if (option == 1)
+                {
+                    System.out.printf("Enter username: ");
+                    String username = in.next();
+                    System.out.printf("Enter password: ");
+                    String password = in.next();
+                    uh.login(username, password);
+                }
+                else if (option == 2)
+                    synchronized(this)
+                    {
+                        uh.register();
+                        showCurrentForm();
+                    }
+                else
+                    break lab1;
+            }
+            /* Welcome screen / main menu */
+            while(uh.isLoggedIn())
+            {
+                System.out.printf("Enter 1 to start questionnaire, "
+                        + "anything else to exit\n");
+                int option = in.nextInt();
+                if (option == 1)
+                {
+                    synchronized(this)
+                    {
+                        uh.startQuestionnaire();
+                        showCurrentForm();
+                    }
+                }
+                else
+                    uh.logout();
+            }
+        }
+    }
+
+    /**
+     * Displays the current form if possible.
+     */
+    private void showCurrentForm()
+    {
+        if (!showForm || currentForm == null)
+            try {
+                wait();
+            } catch (InterruptedException ie) {}
+        /* check if we were notified because
+         * there is a form to display.
+         */
+        if (showForm && currentForm != null)
+        {
+            HashMap<Integer, ExtraImplementation> components
+                    = fillContents(form);
+            int nEntries = components.size();
+
+            int cIdx = 0;
+            boolean allFilled = false;
+            while(!allFilled)
+            {
+                components.get(cIdx).present();
+                components.get(cIdx).fillEntry();
+                int nextComponent = getNextUnfilledEntry(
+                        cIdx, components);
+                if (nextComponent == cIdx)
+                    allFilled = true;
+                else
+                    cIdx = nextComponent;
+            }
+            /* form has been filled, now call the return function */
+            if (retfun != null)
+            {
+                RetFunContainer rfc = retfun.call(currentForm);
+                if (rfc.valid)
+                { /* form entries was accepred */
+                    showForm = false;
+                    currentForm = null;
+                    if (rfc.nextfunc != null)
+                        rfc.nextfunc.call();
+                }
+                else if (rfc.message != null)
+                    displayError(rfc.message);
+            }
+        }
+    }
+
+    /**
+     * Create a map with displayable wrappers for the
+     * form containers.
+     */
     private HashMap<Integer, ExtraImplementation> fillContents(Form form)
     {
         HashMap<Integer, ExtraImplementation> contents =
@@ -322,6 +432,9 @@ public class MyUserInterface implements UserInterface, Runnable
         return contents;
     }
 
+    /**
+     * get the next entry index.
+     */
     private int getNextEntry(int cIndex, int nEntries, int steps,
             boolean wrap)
     {
@@ -336,6 +449,11 @@ public class MyUserInterface implements UserInterface, Runnable
             return cIndex + steps;
     }
 
+    /**
+     * This is an extra interface that requires the displayable
+     * wrappers to also provide a method of displaying the
+     * containers.
+     */
     private interface ExtraImplementation extends FormComponentDisplay
     {
         public void present();
