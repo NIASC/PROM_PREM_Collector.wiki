@@ -19,10 +19,11 @@ This means that the database implementation class is called `MySQL_Database` and
 The new database has to implement the interface `Database` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the database.
 ```java
 /**
- * An example of how one could implement the Database interface. This implementation
- * uses a fake query-object calld `DatabaseSet`, which represents the data contained
- * in the requested part of the database. the methods `query` and `queryUpdate` are
- * not implemented because they depend heavily on what type of database you use.
+ * An example of how one could implement the Database interface. This
+ * implementation uses a fake query-object calld `DatabaseSet`, which
+ * represents the data contained in the requested part of the database.
+ * The methods `query` and `queryUpdate`_ are not implemented because
+ * they depend heavily on what type of database you use.
  */
 public class MyDatabase implements Database
 {
@@ -33,8 +34,8 @@ public class MyDatabase implements Database
     public int addUser(String username,
             String password, String salt, int clinic, String email)
     {
-        return new User(0, "username", "password", "forename.surname@myclinic.com",
-                "", false);
+        return new User(0, "username", "password",
+                "forename.surname@myclinic.com", "", false);
     }
 
     public int addQuestionnaireAnswers(Patient patient, List<Object> answers)
