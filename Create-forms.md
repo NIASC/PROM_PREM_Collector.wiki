@@ -1,3 +1,11 @@
+# Table of Contents
++ [[Using existing form data types|Create forms#using-existing-form-data-types]]
+    + [[Example|Create forms#example]]
++ [[Create new form data types|Create forms#create-new-form-data-types]]
+    + [[Example|Create forms#example-1]]
+        + [[The data container|Create forms#the-data-container]]
+        + [[The displayable wrapper|Create forms#the-displayable-wrapper]]
+
 # Using existing form data types
 Follow these steps to create a form using existing form data types:
 1. Create a function that initializes the form.
