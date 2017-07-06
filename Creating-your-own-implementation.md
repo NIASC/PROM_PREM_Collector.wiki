@@ -1,11 +1,12 @@
 # Introduction
 This software consists of a _core_ part and an _implementation_ part. The core part should mostly not be required to modify if you just want to create your own implementation using the core part of the program as it is. This is a design choise.
 This guide will help you create your own implementation for:
-* Database
-* Encryption
-* Locale
-* Registration
-* UserInterface
+* [[Database|Creating your own implementation#database]]
+* [[Encryption|Creating your own implementation#encryption]]
+* [[Locale|Creating your own implementation#locale]]
+* [[Registration|Creating your own implementation#registration]]
+* [[User interface|Creating your own implementation#user-interface]]
+
 These interfaces are located in the package `core.interfaces`.<br>
 The core part of the software will access the implementations of these interfaces by calling the methods in the class `Implementations` (located in `core.interfaces`) so when you create an implementation you should modify the appropriate method to reflect that. For example you will find the method `Database`:
 ```java
@@ -149,7 +150,7 @@ public class MyDatabase implements Database
 }
 ```
 
-## Enctyption
+## Encryption
 The new encryption has to implement the interface `Encryption` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the encryption.
 ```java
 /**
@@ -252,7 +253,7 @@ public MyRegistration implements Registration
 }
 ```
 
-## UserInterface
+## User interface
 The program is designed to work both using a procerural user interface (i.e. display something to the user, wait for the user to respond.) and event-driven (i.e. display something to the user and return; let the user interface continue the execution based on where/what the user does).<br><br>
 In the procedural implementation you can choose to have the part of the user interface that accepts input on a separate thread (semi-event-driven) or request input in the same method that displays content and just call functions from there based on what the user select (fully procedural). Beware that the latter option could run into stack overflow issues if the user continuously enters menu after menu for a long time (think of a recursive method without an exit condition) so the first option should be prefered.<br><br>
 The new user interface has to implement the interface `UserInterface` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the user interface.
