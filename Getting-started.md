@@ -1,3 +1,14 @@
+# Table of Contents
++ [[Introduction|Getting started#introduction]]
++ [[Prerequisites|Getting started#prerequisites]]
++ [[Getting Started|Getting started#getting-started]]
+    + [[Downloading the files|Getting started#downloading-the-files]]
+        + [[Using XAMPP|Getting started#using-xampp]]
+    + [[Configuration|Getting started#configuration]]
+        + [[Using MySQL|Getting started#using-mysql]]
+        + [[Using email-based registration|Getting started#using-email-based-registration]]
+    + [[Build and run|Getting started#build-and-run]]
+
 # Introduction
 In order to build and run this project there are some prerequisites. The prerequisites are labeled based on their importance in this project. These labels are:
 + __[Core]__: Minimum requirements; required to run/build the software.
@@ -17,12 +28,12 @@ In order to build and run this project there are some prerequisites. The prerequ
 This section will guide you through the process of getting the program up and running; from downloading the source to building an running it.
 ## Downloading the files
 You can download the project using `git` or download it as a zip.
-### XAMPP
+### Using XAMPP
 Download the project to you _htdocs_ directory (On a GNU+Linux machine with XAMPP this should be located in _/opt/lampp/_).
 
 ## Configuration
 These configuration steps are needed for the current implementation. You are free to replace this implementation with your own as long as you implement the interfaces located in _src/implement/_.
-### If using MySQL
+### Using MySQL
 + Start MySQL (by starting XAMPP) and create a new database.
 + Import the data from _sql/prom_prem_db.sql_ to your new database.
 + Open _src/implement/settings.ini_
@@ -30,7 +41,7 @@ These configuration steps are needed for the current implementation. You are fre
     + Change `db_login` to your database login name.
     + Change `db_password` to your database password.
 
-### If using email-based registration
+### Using email-based registration
 + Open _src/implement/mail_settings.txt
     + Change `mail.host` to the address of your mail server.
     + Change `mail.smtp.port` to the port of your mail server.
