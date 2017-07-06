@@ -2,7 +2,7 @@ Welcome to the PROM_PREM_Collector wiki!
 
 # Table of Contents
 1. [[Getting Started|Getting Started]]
-1. [[Extending the questionnaire|Adding questions to the questionnaire]]
+1. [[Extending the questionnaire|Extending the questionnaire]]
 1. [[Create forms|Create forms]]
 1. [[Creating your own implementation|Creating your own implementation]]
 
