@@ -370,7 +370,7 @@ public class MyUserInterface implements UserInterface, Runnable
     /**
      * Displays the current form if possible.
      */
-    private void showCurrentForm()
+    private synchronized void showCurrentForm()
     {
         if (!showForm || currentForm == null)
             try {
