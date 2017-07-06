@@ -1,3 +1,6 @@
+# Table of contents
++ [[Introduction|Adding questions to the questionnaire#introduction]]
+
 # Introduction
 The questions are loaded in the `Questions` class (located in `core.interfaces`). In the default implementation the questions themselves are stored in the database. This guide will focus on how to add questions using the current implementation.<br>
 If you plan to make your own database implementation you should make sure that the database method `loadQuestions(QuestionContainer)` loads all of the questions into the `QuestionContainer` object.
