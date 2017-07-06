@@ -14,15 +14,16 @@ The core part of the software will access the implementations of these interface
         return MySQL_Database.getDatabase();
     }
 ```
-This means that the database implementation class is called `MySQL_Database` and you create a new object by calling the static method `MySQL_Database.getDatabase()`. In the current implementation the database is a [singleton](https://en.wikipedia.org/wiki/Singleton_pattern) so the constructor is hidden (hence the `MySQL_Database.getDatabase()` instead of `new MySQL_Database()`).
+This means that the database implementation class is called `MySQL_Database` and you create a new object by calling the static method `MySQL_Database.getDatabase()`. In the current implementation the database is a [singleton](https://en.wikipedia.org/wiki/Singleton_pattern) so the constructor is hidden (hence the `MySQL_Database.getDatabase()` instead of `new MySQL_Database()`).<br><br>
+Note that none of the examples below use any kind of error handling and that they might not work directly if you use them as they appear here. They are only ment to be a skeleton for how an implementation could look so you don't have to look at the current implementation (which in some cases are hundreds of lines) to get an understanding for how they work.
 ## Database
 The new database has to implement the interface `Database` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the database.
 ```java
 /**
  * An example of how one could implement the Database interface. This
- * implementation uses a fake query-object calld `DatabaseSet`, which
+ * implementation uses a fake query-object calld "DatabaseSet", which
  * represents the data contained in the requested part of the database.
- * The methods `query` and `queryUpdate`_ are not implemented because
+ * The methods "query" and "queryUpdate" are not implemented because
  * they depend heavily on what type of database you use.
  */
 public class MyDatabase implements Database
@@ -138,33 +139,145 @@ public class MyDatabase implements Database
 
     private DatabaseSet query(String request)
     {
-        /* sent request to database and return the DatabaseSet */
+        /* send request to database and return the DatabaseSet */
     }
 
     private void queryUpdate(String request)
     {
-        /* sent update request to database */
+        /* send update request to database */
     }
 }
 ```
 
 ## Enctyption
-TBD
+The new encryption has to implement the interface `Encryption` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the encryption.
+```java
+/**
+ * This is an example of how to implement an encryption class that does
+ * nothing. If you for example use the https protocol to send data or
+ * maybe your database can encrypt the data for you this might be how
+ * you implement this class.
+ */
+public class MyEncryption implements Encryption
+{
+    public String hashString(String s, String salt)
+    {
+        return s + salt;
+    }
+
+    public String getNewSalt()
+    {
+        return "";
+    }
+}
+```
 
 ## Locale
-TBD
+The new locale has to implement the interface `Locale` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the locale.
+```java
+/**
+ * This is an example of how you could implement the Locale interface
+ * that accepts national identification number formats "yymmddxxxx",
+ * "yymmdd-xxxx", "yyyymmddxxxx", "yyyymmdd-xxxx" and converts them
+ * into the format "yyyymmdd-xxxx".
+ */
+public class MyLocale implements Locale
+{
+    public String formatPersonalID(String pID)
+    {
+        switch(pID.length())
+        {
+        case 10: // yymmddxxxx
+            return String.format(%s%s-%s, "19", pID.substring(0, 6),
+                    pID.substring(pID.length()-4));
+        case 11: // yymmdd-xxxx
+            return String.format(%s%s, "19", pID);
+        case 12: // yyyymmddxxxx
+            return String.format(%s-%s, pID.substring(0, 8),
+                    pID.substring(pID.length()-4));
+        case 13: // yyyymmdd-xxxx
+            return pID;
+        default:
+            return null;
+        }
+    }
+}
+```
 
 ## Registration
-TBD
+The new registration has to implement the interface `Registration` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the registration.
+```java
+/**
+ * This is an example of how one could implement the Registration
+ * interface. This interface asks the user to fill in a simple form
+ * and sends this by email to an administrator.
+ */
+public MyRegistration implements Registration
+{
+    private UserInterface ui;
+
+    public MyRegistration(UserInterface ui)
+    {
+        this.ui = ui;
+    }
+
+    public void registrationProcess()
+    {
+        Form form = new Form();
+        form.insert(new FieldContainer(false, false, "Name"), Form.AT_END);
+        form.insert(new FieldContainer(false, false, "Email"), Form.AT_END);
+        form.insert(new FieldContainer(false, false, "Clinic"), Form.AT_END);
+        ui.presentForm(form, this::sendRequest, true);
+    }
+
+    private RetFunContainer sentRequest(Form form)
+    {
+        RetFunContainer rfc = new RetFunContainer(null);
+        form.jump(Form.AT_BEGIN);
+        String[] answers = new String[3];
+        for (int i = 0; i < 3; ++i)
+        {
+            answers[i] = (String) form.currentEntry().getEntry();
+            form.jump(Form.AT_NEXT);
+        }
+        sendEmail(answer[0], answer[1], answer[2]);
+    }
+
+    private void sendEmail(String name, String email, String clinic)
+    {
+        /* Sends an email to an administrator that will process
+         * the request and register the user.
+         */
+    }
+}
+```
 
 ## UserInterface
-TBD
+The program is designed to work both using a procerural user interface (i.e. display something to the user, wait for the user to respond.) and event-driven (i.e. display something to the user and return; let the user interface continue the execution based on where/what the user does).<br>
+In the procedural implementation you can choose to have the part of the user interface that accepts input on a separate thread (semi-event-driven) or request input in the same method that displays content and just call functions from there based on what the user select (fully procedural). Beware that the latter option could run into stack overflow issues if the user continuously enters menu after menu for a long time (think of a recursive method without an exit condition) so the first option should be prefered.<br>
+The new user interface has to implement the interface `UserInterface` (located in the package `core.interfaces`). The interface defines the methods that the core part of the program use to access the user interface.
+```java
+public class MyUserInterface implements UserInterface, Runnable
+{
+    public void displayError(String message, boolean popup)
+    {
+        System.err.printf("%s\n", message);
+    }
 
-## Database
-TBD
+    public void displayMessage(String message, boolean popup)
+    {
+        System.out.printf("%s\n", message);
+    }
 
-## Database
-TBD
+    public boolean presentForm(Form form, ReturnFunction retfun,
+            boolean multiple)
+    {
+        return true;
+    }
 
-## Database
-TBD
+    public FormComponentDisplay getContainerDisplay(FormContainer fc)
+    {
+        return ContainerDisplays.getDisplay(fc);
+    }
+}
+```
