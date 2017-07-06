@@ -1,7 +1,7 @@
 # Table of Contents
-+ [[Introduction|Adding questions to the questionnaire#introduction]]
-+ [[Using default implementation|Adding questions to the questionnaire#using-the-default-implementation]]
-    + [[Adding questions to the database|Adding questions to the questionnaire#adding-question-to-database]]
++ [[Introduction|Extending the questionnaire#introduction]]
++ [[Using default implementation|Extending the questionnaire#using-the-default-implementation]]
+    + [[Adding questions to the database|Extending the questionnaire#adding-question-to-database]]
 
 # Introduction
 The questions are loaded in the `Questions` class (located in `core.interfaces`). In the default implementation the questions themselves are stored in the database. This guide will focus on how to add questions using the current implementation.<br>
