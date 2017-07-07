@@ -41,6 +41,9 @@ These configuration steps are needed for the current implementation. You are fre
     + Change `db_login` to your database login name.
     + Change `db_password` to your database password.
 
+### Not using MySQL
+The information messages and error messages (defined in `Messages` located in package `core.interface`) are defined by their names in the current database. If you want to use a different database you have to name your messages the same.
+
 ### Using email-based registration
 + Open _src/implement/mail_settings.txt
     + Change `mail.host` to the address of your mail server.
