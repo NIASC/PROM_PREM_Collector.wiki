@@ -6,6 +6,7 @@
         + [[Using XAMPP|Getting started#using-xampp]]
     + [[Configuration|Getting started#configuration]]
         + [[Using MySQL|Getting started#using-mysql]]
+        + [[Not using MySQL|Getting started#not-using-mysql]]
         + [[Using email-based registration|Getting started#using-email-based-registration]]
     + [[Build and run|Getting started#build-and-run]]
 
