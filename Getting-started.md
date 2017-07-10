@@ -9,6 +9,7 @@
         + [[Not using MySQL|Getting started#not-using-mysql]]
         + [[Using email-based registration|Getting started#using-email-based-registration]]
     + [[Build and run|Getting started#build-and-run]]
++ [[Troubleshooting|Getting started#troubleshooting]]
 
 # Introduction
 In order to build and run this project there are some prerequisites. The prerequisites are labeled based on their importance in this project. These labels are:
@@ -63,3 +64,27 @@ Navigate to the project folder (it should contain a file called _build.xml_). Th
 + `ant jarmanage` Builds the project and puts it in a _java archive_ (jar file). This file will run from the _Manage_ class.
 + `ant Manage` Starts the part of the program that allows you to add clinics and users to the database. For administration purpose only.
 + `ant Main` Starts the questionnaire application (Main program).
+
+# Troubleshooting
+This section will attempt to address any issues encountered during the setup.<br>
+Below you will find solutions to problems encountered when setting up this program on a fresh Ubuntu 16.04 install.
+### Database error on startup
+This means that the program was unable to connect to the database (or that the database is empty).<br>
+If you are using the default implementation (i.e. using a MySQL database), verify that you have entered the correct settings in `settings.ini` (located in `src/implementation/`) and have created (and imported) the database template `prom_prem_db.sql` (located in `sql/`).
+
+If you are using a fresh install of XAMPP chanses are that your root account does not require password to login. This (in addition to being very insecure) can cause trouble when connecting to the database since this program is set to provide login detail. Here is how you can solve this:
++ Navigate to your XAMPP root directory (on a GNU+Linux machine this should be located in `/opt/lampp/`).
++ Open `config.inc.php` located in `<XAMPP root>/phpmyadmin/` and find these lines:
+```php
+/* Authentication type */
+$cfg['Servers'][$i]['auth_type'] = 'config';
+$cfg['Servers'][$i]['user'] = 'root';
+$cfg['Servers'][$i]['password'] = '';
+```
++ Change the `auth_type` field to 'cookie'. It should look like this
+```php
+/* Authentication type */
+$cfg['Servers'][$i]['auth_type'] = 'cookie';
+$cfg['Servers'][$i]['user'] = 'root';
+$cfg['Servers'][$i]['password'] = '';
+```
