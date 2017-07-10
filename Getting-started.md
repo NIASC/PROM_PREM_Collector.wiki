@@ -10,6 +10,8 @@
         + [[Using email-based registration|Getting started#using-email-based-registration]]
     + [[Build and run|Getting started#build-and-run]]
 + [[Troubleshooting|Getting started#troubleshooting]]
+    + [[Database error on startup|Getting started#database-error-on-startup]]
+    + [[JVM Crashes on startup|Getting started#jvm-crashes-on-startup]]
 
 # Introduction
 In order to build and run this project there are some prerequisites. The prerequisites are labeled based on their importance in this project. These labels are:
@@ -89,3 +91,6 @@ $cfg['Servers'][$i]['user'] = 'root';
 $cfg['Servers'][$i]['password'] = '';
 ```
 This should get your database compatible with the program and is enough to run a local MySQL server. These setting, however, are not secure enough for hosting the database on a remote server but this topic is outside the scope of this wiki.
+
+### JVM Crashes on startup
+This is an issue with JDK 9. Until this has been resolved you should use JDK 8.
