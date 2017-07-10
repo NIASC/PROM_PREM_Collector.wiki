@@ -10,8 +10,6 @@
         + [[Using email-based registration|Getting started#using-email-based-registration]]
     + [[Build and run|Getting started#build-and-run]]
 + [[Troubleshooting|Getting started#troubleshooting]]
-    + [[Database error on startup|Getting started#database-error-on-startup]]
-    + [[JVM Crashes on startup|Getting started#jvm-crashes-on-startup]]
 
 # Introduction
 In order to build and run this project there are some prerequisites. The prerequisites are labeled based on their importance in this project. These labels are:
@@ -70,6 +68,10 @@ Navigate to the project folder (it should contain a file called _build.xml_). Th
 # Troubleshooting
 This section will attempt to address any issues encountered during the setup.<br>
 Below you will find solutions to problems encountered when setting up this program on a fresh Ubuntu 16.04 install.
+
++ [[Database error on startup|Getting started#database-error-on-startup]]
++ [[JVM Crashes on startup|Getting started#jvm-crashes-on-startup]]
+
 ### Database error on startup
 This means that the program was unable to connect to the database (or that the database is empty).<br>
 If you are using the default implementation (i.e. using a MySQL database), verify that you have entered the correct settings in `settings.ini` (located in `src/implementation/`) and have created a database and imported the database template `prom_prem_db.sql` (located in `sql/`).
