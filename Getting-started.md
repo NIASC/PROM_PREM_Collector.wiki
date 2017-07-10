@@ -70,7 +70,7 @@ This section will attempt to address any issues encountered during the setup.<br
 Below you will find solutions to problems encountered when setting up this program on a fresh Ubuntu 16.04 install.
 ### Database error on startup
 This means that the program was unable to connect to the database (or that the database is empty).<br>
-If you are using the default implementation (i.e. using a MySQL database), verify that you have entered the correct settings in `settings.ini` (located in `src/implementation/`) and have created (and imported) the database template `prom_prem_db.sql` (located in `sql/`).
+If you are using the default implementation (i.e. using a MySQL database), verify that you have entered the correct settings in `settings.ini` (located in `src/implementation/`) and have created a database and imported the database template `prom_prem_db.sql` (located in `sql/`).
 
 If you are using a fresh install of XAMPP chanses are that your root account does not require password to login. This (in addition to being very insecure) can cause trouble when connecting to the database since this program is set to provide login detail. Here is how you can solve this:
 + Navigate to your XAMPP root directory (on a GNU+Linux machine this should be located in `/opt/lampp/`).
@@ -88,3 +88,4 @@ $cfg['Servers'][$i]['auth_type'] = 'cookie';
 $cfg['Servers'][$i]['user'] = 'root';
 $cfg['Servers'][$i]['password'] = '';
 ```
+This should get your database compatible with the program and is enough to run a local MySQL server. These setting, however, are not secure enough for hosting the database on a remote server but this topic is outside the scope of this wiki.
