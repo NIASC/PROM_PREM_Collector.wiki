@@ -57,6 +57,7 @@ The information messages and error messages (defined in `Messages` located in pa
     + Change `server_password` to the password of the server's email account.
 
 ## Build and run
+Before you start the program you need to make
 Navigate to the project folder (it should contain a file called _build.xml_). The build file supports the following operations:
 + `ant build` Compiles the source from _src/_ and places it in _build/_ and links the external libraries located in _libs/_.
 + `ant clean` Deletes the _build/_ directory and its subdirectories; "cleans up the build process."
@@ -73,8 +74,10 @@ Below you will find solutions to problems encountered when setting up this progr
 + [[JVM Crashes on startup|Getting started#jvm-crashes-on-startup]]
 
 ### Database error on startup
-This means that the program was unable to connect to the database (or that the database is empty).<br>
-If you are using the default implementation (i.e. using a MySQL database), verify that you have entered the correct settings in `settings.ini` (located in `src/implementation/`) and have created a database and imported the database template `prom_prem_db.sql` (located in `sql/`).
+This means that the program was unable to connect to the database (or that the database is empty). Please ensure that
++ your database is up and running (if you use the default implementation and XAMPP this can be done by navigating to the XAMPP root folder and run `./xampp start` to start MySQL).
++ you have created a database and imported the database template `prom_prem_db.sql` (located in `sql/`) to your database.
++ if you are using the default implementation (i.e. using a MySQL database) you have entered the correct settings in `settings.ini` (located in `src/implementation/`).
 
 If you are using a fresh install of XAMPP chances are that your root account does not require password to login. This (in addition to being very insecure) can cause trouble when connecting to the database since this program is set to provide login details. Here is how you can solve this:
 + Navigate to your XAMPP root directory (on a GNU+Linux machine this should be located in `/opt/lampp/`).
