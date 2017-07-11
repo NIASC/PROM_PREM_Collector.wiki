@@ -75,8 +75,7 @@ Below you will find solutions to problems encountered when setting up this progr
 This means that the program was unable to connect to the database (or that the database is empty).<br>
 Please ensure that
 + your database is up and running (if you use the default implementation and XAMPP this can be done by navigating to the XAMPP root folder and run `./xampp start` to start MySQL).
-+ you have created a database and imported the database template `prom_prem_db.sql` (located in `sql/`) to your database.
-+ if you are using the default implementation (i.e. using a MySQL database) you have entered the correct settings in `settings.ini` (located in `src/implementation/`).
++ if you are using the default implementation (i.e. using a MySQL database) you have entered the correct settings in `settings.ini` (located in `src/implementation/`) and imported the database template `prom_prem_db.sql` (located in `sql/`) to your database.
 
 If all of the above fails and you are using a fresh install of XAMPP chances are that your root account does not require password to login. This (in addition to being very insecure) can cause trouble when connecting to the database since this program is set to provide login details. Here is how you can solve this:
 + Navigate to your XAMPP root directory (on a GNU+Linux machine this should be located in `/opt/lampp/`).
