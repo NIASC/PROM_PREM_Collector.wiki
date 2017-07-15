@@ -1,11 +1,11 @@
+__DISCLAIMER:__ The latest version of the `devel` branch introduced the `ViewData` class and many small changes scattered arround the source code. As such the information provided by this wiki page may not be accurate for the `devel` branch.
+
 # Table of Contents
 + [[Introduction|Extending the questionnaire#introduction]]
 + [[Using default implementation|Extending the questionnaire#using-the-default-implementation]]
     + [[Adding questions to the database|Extending the questionnaire#adding-question-to-database]]
 
 # Introduction
-__DISCLAIMER:__ The latest version of the `devel` branch introduced the `ViewData` class and many small changes scattered arround the source code. As such the information provided by this wiki page may not be accurate for the `devel` branch.
-
 The questions are loaded in the `Questions` class (located in `core.interfaces`). In the default implementation the questions themselves are stored in the database. This guide will focus on how to add questions using the current implementation.<br>
 If you plan to make your own database implementation you should make sure that the database method `loadQuestions(QuestionContainer)` loads all of the questions into the `QuestionContainer` object.
 
