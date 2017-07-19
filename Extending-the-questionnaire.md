@@ -44,7 +44,7 @@ Adding new types of questions to the database is a in a way a super set of [[cre
 + In the `Question` class located in `core.containers.QuestionContainer` there is a method `getContainer(void)` that creates a new data container based on the class identifier. Use `if (MyNewContainer.class.isAssignableFrom(type)) { ... }` to identify the class from the identifier. If your new container class extends an existing container find `if (MyParentContainer.class.isAssignableFrom(type)) { ... }` and add `if (MyNewContainer.class.isAssignableFrom(type)) { ... }` before anything related to the parent container is done.
 + In the `QDBFormat` class located in `implementation.MySQL_Database` you need to modify the method `getDBFormat(FormContainer)` and `getQFormat(String)` to be able to convert between the answers as they appear in the database and as they appear in the java code. Since `getQFormat` needs to be able to work out how to convert the answer using only the answer itself, it can be a good idea to prepend some kind of identifier string. For example: answers from a multiple option question is stored as "[optionN,optionN,...,optionN]" where N is the id of the selected option. This tells `getQFormat` that the answers contains multiple answers in a comma-separated list and that each entry is an option and that the id of the option comes after the 'option' part.
 
-## Using your own implementation
+# Using your own implementation
 If you have written your own implementation you should already know how to extend your database and convert questions and answers as they appear in the database and as they appear in the code.
 In order to create new form entries you should look at [[creating forms|Create-forms#create-new-form-data-types]].
 
