@@ -3,6 +3,7 @@
 + [[Using default implementation|Extending the questionnaire#using-the-default-implementation]]
     + [[Adding questions to the database|Extending the questionnaire#adding-question-to-database]]
     + [[Adding new question types|Extending the questionnaire#adding-new-question-types]]
++ [[Using your own implementation|Extending the questionnaire#using-your-own-implementation]]
 
 # Introduction
 The questions are loaded in the `Questions` class (located in `core.interfaces`). In the default implementation the questions themselves are stored in the database. This guide will focus on how to add questions using the current implementation.<br>
@@ -42,3 +43,10 @@ Adding new types of questions to the database is a in a way a super set of [[cre
 + In `getContainerClass(String)` method in the database implementation you need to add the _type_ of the question, as it appears in the `questionnaire` table in the database. This allows `getContainerClass` to create a class identifier which will be used when the question's data container is created.
 + In the `Question` class located in `core.containers.QuestionContainer` there is a method `getContainer(void)` that creates a new data container based on the class identifier. Use `if (MyNewContainer.class.isAssignableFrom(type)) { ... }` to identify the class from the identifier. If your new container class extends an existing container find `if (MyParentContainer.class.isAssignableFrom(type)) { ... }` and add `if (MyNewContainer.class.isAssignableFrom(type)) { ... }` before anything related to the parent container is done.
 + In the `QDBFormat` class located in `implementation.MySQL_Database` you need to modify the method `getDBFormat(FormContainer)` and `getQFormat(String)` to be able to convert between the answers as they appear in the database and as they appear in the java code. Since `getQFormat` needs to be able to work out how to convert the answer using only the answer itself, it can be a good idea to prepend some kind of identifier string. For example: answers from a multiple option question is stored as "[optionN,optionN,...,optionN]" where N is the id of the selected option. This tells `getQFormat` that the answers contains multiple answers in a comma-separated list and that each entry is an option and that the id of the option comes after the 'option' part.
+
+## Using your own implementation
+If you have written your own implementation you should already know how to extend your database and convert questions and answers as they appear in the database and as they appear in the code.
+In order to create new form entries you should look at [[creating forms|Create-forms#create-new-form-data-types]].
+
+Even if this program is designed to be modular there are still some parts of the core code that needs to be modified when you add new questions:
++ In the `Question` class located in `core.containers.QuestionContainer` there is a method `getContainer(void)` that creates a new data container based on the class identifier. Use `if (MyNewContainer.class.isAssignableFrom(type)) { ... }` to identify the class from the identifier. If your new container class extends an existing container find `if (MyParentContainer.class.isAssignableFrom(type)) { ... }` and add `if (MyNewContainer.class.isAssignableFrom(type)) { ... }` before anything related to the parent container is done.
