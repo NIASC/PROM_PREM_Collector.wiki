@@ -2,6 +2,7 @@
 + [[Introduction|Extending the questionnaire#introduction]]
 + [[Using default implementation|Extending the questionnaire#using-the-default-implementation]]
     + [[Adding questions to the database|Extending the questionnaire#adding-question-to-database]]
+    + [[Adding new question types|Extending the questionnaire#adding-new-question-types]]
 
 # Introduction
 The questions are loaded in the `Questions` class (located in `core.interfaces`). In the default implementation the questions themselves are stored in the database. This guide will focus on how to add questions using the current implementation.<br>
@@ -29,3 +30,15 @@ Currently the available types are
 * __min\_val__: The minimum input value for the question (only relevant if the user should input a numerical value).
 
 Note that the database template only has room for 3 options, but this can be extended without modifying the code.
+
+## Adding new question types
+Before attempting to create new question types you should first consider:
++ If the `questionnaire` table in the database needs to be extended to store information that the question might need (adding more options does not require any changes to the code) you also need to do the following:
+    + The `QuestionContainer` class located in `core.containers` needs a new or extended constructor that can handle the extra arguments.
+    + The `Question` class located in `core.containters.QuestionContainer` also needs to have its constructor extended as well as variables and preferably getters for the new variables.
+
+Adding new types of questions to the database is a in a way a super set of [[creating new form types|Create-forms#create-new-form-data-types]]. After you have followed the steps to create new form types you need to do the following:
++ If needed, verify that `loadQuestions(QuestionContainer)` in the database implementation loads relevant data.
++ In `getContainerClass(String)` method in the database implementation you need to add the _type_ of the question, as it appears in the `questionnaire` table in the database. This allows `getContainerClass` to create a class identifier which will be used when the question's data container is created.
++ In the `Question` class located in `core.containers.QuestionContainer` there is a method `getContainer(void)` that creates a new data container based on the class identifier. Use `if (MyNewContainer.class.isAssignableFrom(type)) { ... }` to identify the class from the identifier. If your new container class extends an existing container find `if (MyParentContainer.class.isAssignableFrom(type)) { ... }` and add `if (MyNewContainer.class.isAssignableFrom(type)) { ... }` before anything related to the parent container is done.
++ In the `QDBFormat` class located in `implementation.MySQL_Database` you need to modify the method `getDBFormat(FormContainer)` and `getQFormat(String)` to be able to convert between the answers as they appear in the database and as they appear in the java code. Since `getQFormat` needs to be able to work out how to convert the answer using only the answer itself, it can be a good idea to prepend some kind of identifier string. For example: answers from a multiple option question is stored as "[optionN,optionN,...,optionN]" where N is the id of the selected option. This tells `getQFormat` that the answers contains multiple answers in a comma-separated list and that each entry is an option and that the id of the option comes after the 'option' part.
