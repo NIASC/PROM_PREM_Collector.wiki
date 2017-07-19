@@ -78,7 +78,7 @@ class NewForm
 }
 ```
 # Create new form data types
-In order to create a new data type you must create a container for the data type and a displayable wrapper for the data type.<br>
+In order to create a new data type you must create a container for the data type and a displayable wrapper for the data type. If your new form requires more than just a wrapper, such as a completely new displayable component, it is recommended to make that component a part of the `implementation.containerdisplay.extended` package to keep the wrapper small and easy to read.<br>
 Follow these steps to create a new data type:
 1. Create a container for the data type. This container should inherit from `FormContainer` (located in package `core.containers.form`).
 1. Create a displayable wrapper for your new data type. This wrapper should implement the `FormComponentDisplay` interface (located in `core.interfaces.UserInterfaces`) and have a constructor that takes the container as an argument. For simplicity it should be its only argument which should become clear in the next step.
@@ -98,21 +98,22 @@ public class MyNewContainer extends FormContainer
 {
     private Object entry;
 
-    public MyNewContainer(boolean allowEmpty)
+    public MyNewContainer(boolean allowEmpty, String statement,
+            String description)
     {
         super(allowEmpty);
     }
 
     @Override
-    public boolean hasEntry()
+    public Object clone()
     {
-        return entry != null;
+        return new MyNewContainer(allowEmpty);
     }
 
     @Override
-    public MyNewContainer copy()
+    public boolean hasEntry()
     {
-        return new MyNewContainer(allowEmpty);
+        return entrySet && (allowEmpty || entry != null);
     }
 
     @Override
@@ -123,7 +124,8 @@ public class MyNewContainer extends FormContainer
 
     public boolean setEntry(Object entry)
     {
-        return (this.entry = entry) != null;
+        this.entry = entry;
+        return true;
     }
 }
 ```
@@ -152,7 +154,6 @@ public class MyNewDisplay extends JPanel implements FormComponentDisplay
     @Override
     public boolean entryFilled()
     {
-        fillEntry();
         return mnc.hasEntry();
     }
 }
