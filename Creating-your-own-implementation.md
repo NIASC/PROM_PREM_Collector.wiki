@@ -1,5 +1,3 @@
-__DISCLAIMER:__ The latest version of the `devel` branch introduced the `ViewData` class and many small changes scattered arround the source code. As such the information provided by this wiki page may not be accurate for the `devel` branch.
-
 # Table of Contents
 + [[Introduction|Creating your own implementation#introduction]]
 + [[Database|Creating your own implementation#database]]
@@ -44,7 +42,7 @@ public class MyDatabase implements Database
     }
 
     @Override
-    public int addUser(String username,
+    public boolean addUser(String username,
             String password, String salt, int clinic, String email)
     {
         queryUpdate(String.format("INSERT INTO `users` (`clinic_id`, `name`, "
@@ -52,34 +50,33 @@ public class MyDatabase implements Database
                 + "`update_password`) VALUES ('%d', '%s', '%s', '%s', '%s', "
                 + "'%s', '%d')",
                 clinic, username, password, email, "1970-01-01", salt, 1));
-        return QUERY_SUCCESS;
+        return true;
     }
 
     @Override
-    public int addQuestionnaireAnswers(Patient patient, List<Object> answers)
+    public boolean addQuestionnaireAnswers(Patient patient, List<Object> answers)
     {
         queryUpdate(String.format("INSERT INTO `patients` (`pid`) VALUES (%s)",
                 patient.getPersonalNumber());
         queryUpdate(String.format("INSERT INTO `questionnaire_answers` "
                 + "(`patient_pnr`, `question0`) VALUES (%s, %s)",
                 patient.getPersonalNumber(), answers.get(0));
-        return QUERY_SUCCESS;
+        return true;
     }
 
     @Override
-    public int addClinic(String clinicName)
+    public boolean addClinic(String clinicName)
     {
         queryUpdate(String.format("INSERT INTO `clinics` (`id`, `name`) "
-                + "VALUES (NULL, %s)",
-                clinicname));
-        return QUERY_SUCCESS;
+                + "VALUES (NULL, %s)", clinicname));
+        return true;
     }
 
     @Override
-    public HashMap<Integer, String> getClinics()
+    public Map<Integer, String> getClinics()
     {
         DatabaseSet ds = query("SELECT `id`, `name` FROM `clinics`");
-        HashMap<Integer, String> clinics = new HashMap<Integer, String>();
+        Map<Integer, String> clinics = new TreeMap<Integer, String>();
         for(DatabaseEntry e : ds.entries())
             ds.put(e.getInt("id"), e.getString("name"));
         return clinics;
@@ -124,43 +121,94 @@ public class MyDatabase implements Database
     }
 
     @Override
-    public int getErrorMessages(MessageContainer mc)
+    public boolean getErrorMessages(MessageContainer mc)
     {
         DatabaseSet ds = query("SELECT `code`, `name`, `locale`, `message` "
                 + "FROM `error_messages`");
         for(DatabaseEntry e : ds.entries())
-            HashMap<String, String> msg = new HashMap<String, String>();
-            msg.put(rs.getString("locale"), rs.getString("message"));
-            mc.addMessage(rs.getInt("code"), rs.getString("name"), msg);
-        return QUERY_SUCCESS;
+        {
+            Map<String, String> msg = new HashMap<String, String>();
+            msg.put(e.getString("locale"), e.getString("message"));
+            mc.addMessage(e.getInt("code"), e.getString("name"), msg);
+        }
+        return true;
     }
 
     @Override
-    public int getInfoMessages(MessageContainer mc)
+    public boolean getInfoMessages(MessageContainer mc)
     {
         DatabaseSet ds = query("SELECT `code`, `name`, `locale`, `message` "
                 + "FROM `info_messages`");
         for(DatabaseEntry e : ds.entries())
-            HashMap<String, String> msg = new HashMap<String, String>();
-            msg.put(rs.getString("locale"), rs.getString("message"));
-            mc.addMessage(rs.getInt("code"), rs.getString("name"), msg);
-        return QUERY_SUCCESS;
+        {
+            Map<String, String> msg = new HashMap<String, String>();
+            msg.put(e.getString("locale"), e.getString("message"));
+            mc.addMessage(e.getInt("code"), e.getString("name"), msg);
+        }
+        return true;
     }
 
     @Override
-    public int loadQuestions(QuestionContainer qc)
+    public boolean loadQuestions(QuestionContainer qc)
+    {
         DatabaseSet ds = query("SELECT `id`, `type`, `optional`, `question`, "
                 + "`option0`, `option1`, `option2`, `max_val`, `min_val`"
                 + " FROM `questionnaire`");
         for(DatabaseEntry e : ds.entries())
-            qc.addQuestion(rs.getInt("id"), rs.getString("type"),
-                    rs.getString("question"), new String[]{
-                            rs.getString("option0"),
-                            rs.getString("option1"),
-                            rs.getString("option2")},
-                    rs.getInt("optional") != 0,
-                    rs.getInt("max_val"), rs.getInt("min_val"));
-        return QUERY_SUCCESS;
+        {
+            qc.addQuestion(e.getInt("id"), e.getString("type"),
+                    e.getString("question"), Arrays.asList(
+                            e.getString("option0"),
+                            e.getString("option1"),
+                            e.getString("option2")),
+                    e.getInt("optional") != 0,
+                    e.getInt("max_val"), e.getInt("min_val"));
+        }
+        return true;
+    }
+
+    @Override
+    public boolean loadQResultDates(User user, TimePeriodContainer tpc)
+    {
+        DatabaseSet ds = query(s, String.format(
+                "SELECT `date` FROM `questionnaire_answers` WHERE `clinic_id` = %d",
+                user.getClinicID()));
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        for(DatabaseEntry e : ds.entries())
+        {
+            Calendar cal = new GregorianCalendar();
+            cal.setTime(sdf.parse(e.getString("date")));
+            tpc.addDate(cal);
+        }
+        return true;
+    }
+	
+    @Override
+    public boolean loadQResults(User user, Calendar begin, Calendar end,
+            List<Integer> questionIDs, StatisticsContainer container)
+    {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        List<String> lstr = new ArrayList<String>();
+        for (Iterator<Integer> itr = questionIDs.iterator(); itr.hasNext();)
+            lstr.add(String.format("`question%d`", itr.next()));
+        DatabaseSet ds = query(s, String.format(
+                "SELECT %s FROM `questionnaire_answers` WHERE `clinic_id` = %d "
+                    + "AND `date` BETWEEN '%s' AND '%s'",
+                String.join(", ", lstr), user.getClinicID(),
+                sdf.format(begin.getTime()),
+                sdf.format(end.getTime())));
+        for(DatabaseEntry e : ds.entries())
+        {
+            for (Iterator<Integer> itr = questionIDs.iterator(); itr.hasNext();)
+            {
+                int qid = itr.next();
+                Question q1 = qc.getQuestion(qid);
+                String q = String.format("question%d", qid);
+                container.addResult(q1, getQFormat(rs.getString(q)));
+            }
+        }
+        return true;
+    }
 
     private DatabaseSet query(String request)
     {
@@ -170,6 +218,13 @@ public class MyDatabase implements Database
     private void queryUpdate(String request)
     {
         /* send update request to database */
+    }
+
+    private Object getQFormat(String str)
+    {
+        /* decode the format from a database entry to
+         * an actual object.
+         */
     }
 }
 ```
@@ -193,6 +248,11 @@ public class MyEncryption implements Encryption
     public String getNewSalt()
     {
         return "";
+    }
+
+    public String encryptMessage(String prepend, String message, String append)
+    {
+        return prepend + message + append;
     }
 }
 ```
