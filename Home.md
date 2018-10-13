@@ -1,10 +1,3 @@
 Welcome to the PROM_PREM_Collector wiki!
 
-# Table of Contents
-1. [[Getting Started|Getting Started]]
-1. [[Extending the questionnaire|Extending the questionnaire]]
-1. [[Create forms|Create forms]]
-1. [[Creating your own implementation|Creating your own implementation]]
-
-# FAQ
-There are no frequently asked questions yet. See the Table of Contents (slider) for some wiki pages that might answer any questions you have.
+The application have fundamentally changed and the previous wiki have been removed as it was outdated.
